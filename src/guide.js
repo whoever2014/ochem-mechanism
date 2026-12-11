@@ -111,10 +111,11 @@ function elimination(c) {
 const SCHEMES = { ionization, addition, elimination };
 
 export function drawGuide(canvas, level) {
-  const c = canvas.getContext('2d');
-  c.setTransform(1, 0, 0, 1, 0, 0);
+  const c = canvas.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1);
+  if (canvas.width !== GUIDE_W * dpr) { canvas.width = GUIDE_W * dpr; canvas.height = GUIDE_H * dpr; }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.fillStyle = '#fff'; c.fillRect(0, 0, GUIDE_W, GUIDE_H);
-  c.setTransform(S, 0, 0, S, 0, 0);
+  c.setTransform(S * dpr, 0, 0, S * dpr, 0, 0);
   SCHEMES[level.scheme]?.(c);
   c.setTransform(1, 0, 0, 1, 0, 0);
 }

@@ -26,13 +26,23 @@ export class Arena {
   constructor(canvas, onStatus = () => {}) {
     this.cv = canvas;
     this.ctx = canvas.getContext('2d');
+    // 按屏幕像素密度画，手机上字才不糊；逻辑坐标仍是 W×H
+    this.dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = W * this.dpr;
+    canvas.height = H * this.dpr;
+    this.stick = { x: 0, y: 0 }; // 手机摇杆，-1..1
     this.onStatus = onStatus;
+    this.touch = matchMedia('(pointer: coarse)').matches;
     this.keys = new Set();
-    this.mouse = [W / 2, H / 2];
+    this.mouse = this.touch ? null : [W / 2, H / 2];
     this.levelIdx = 0;
     this.reset();
-    canvas.addEventListener('pointermove', e => { this.mouse = this.pt(e); });
-    canvas.addEventListener('pointerdown', e => this.click(this.pt(e)));
+    // 准星只跟鼠标；手指点的时候不画
+    canvas.addEventListener('pointermove', e => { this.mouse = e.pointerType === 'mouse' ? this.pt(e) : null; });
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse') this.mouse = null;
+      this.click(this.pt(e));
+    });
     window.addEventListener('keydown', e => {
       const k = e.key.toLowerCase();
       if ('wasdqe'.includes(k) || k.startsWith('arrow')) { this.keys.add(k); e.preventDefault(); }
@@ -90,7 +100,11 @@ export class Arena {
   say(msg, tone) { this.onStatus({ msg, tone }); }
 
   click([x, y]) {
-    if (this.over) { if (performance.now() - this.over.at > 800) this.reset(); return; }
+    if (this.over) {
+      // 手机上没有回车：通关后点一下直接进下一关
+      if (performance.now() - this.over.at > 800) this.touch && this.over.result === 'win' && LEVELS[this.levelIdx + 1] ? this.next() : this.reset();
+      return;
+    }
     const hit = this.ents.filter(e => Math.hypot(e.x - x, e.y - y) < radius(e))
       .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
     if (hit && isHBr(hit) && LEVELS[this.levelIdx].clickSplit) { this.splitHBr(hit); return; }
@@ -135,9 +149,10 @@ export class Arena {
     if (!this.timeLeft) { this.finish('lose'); return; }
     const k = this.keys, s = this.selected, now = performance.now();
     if (s && this.ents.includes(s)) {
-      const ax = (k.has('d') || k.has('arrowright')) - (k.has('a') || k.has('arrowleft'));
-      const ay = (k.has('s') || k.has('arrowdown')) - (k.has('w') || k.has('arrowup'));
-      const l = Math.hypot(ax, ay) || 1;
+      // 键盘和摇杆叠加，合起来长度不超过 1（摇杆推一半就是半油门）
+      const ax = (k.has('d') || k.has('arrowright')) - (k.has('a') || k.has('arrowleft')) + this.stick.x;
+      const ay = (k.has('s') || k.has('arrowdown')) - (k.has('w') || k.has('arrowup')) + this.stick.y;
+      const l = Math.max(1, Math.hypot(ax, ay));
       s.vx += ax / l * ACCEL * dt; s.vy += ay / l * ACCEL * dt;
       const sp = Math.hypot(s.vx, s.vy);
       if (sp > MAX_SPEED) { s.vx *= MAX_SPEED / sp; s.vy *= MAX_SPEED / sp; }
@@ -263,11 +278,13 @@ export class Arena {
     if (win) c.fillText(`剩余 ${o.score.toFixed(1)} 秒${o.record ? '  新纪录' : ''}`, W / 2, H / 2 + 20);
     c.fillStyle = '#888'; c.font = `28px ${HAND}`;
     if (o.best) c.fillText(`最佳 ${o.best.toFixed(1)} 秒`, W / 2, H / 2 + 64);
-    c.fillText(win && LEVELS[this.levelIdx + 1] ? '回车进入下一关，点击重玩' : '点击或回车再来一次', W / 2, H / 2 + 104);
+    const next = win && LEVELS[this.levelIdx + 1];
+    c.fillText(this.touch ? (next ? '点一下进入下一关' : '点一下再来一次') : (next ? '回车进入下一关，点击重玩' : '点击或回车再来一次'), W / 2, H / 2 + 104);
   }
 
   draw() {
     const c = this.ctx, now = performance.now();
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
 
     const hot = this.flash && now < this.flash.until ? this.flash.atom : null;
@@ -289,6 +306,7 @@ export class Arena {
     c.fillStyle = this.timeLeft < 15 ? '#c0392b' : '#111';
     c.fillText(this.timeLeft.toFixed(1), W - 18, 42);
     if (this.over) this.drawOver(c);
+    if (!this.mouse) return;
     const [mx, my] = this.mouse;
     c.strokeStyle = '#333'; c.lineWidth = 1;
     c.beginPath(); c.arc(mx, my, 7, 0, Math.PI * 2);

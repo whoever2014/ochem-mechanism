@@ -1,10 +1,48 @@
+/* ---------- 电脑版 ---------- */
 body { margin: 0; background: #fff; color: #111; font-family: "Caveat", "Long Cang", cursive; }
-header, #arena, #scheme { max-width: 960px; margin-left: auto; margin-right: auto; }
-header { display: flex; align-items: baseline; gap: 16px; margin-top: 12px; margin-bottom: 6px; padding: 0 8px; }
+#app { max-width: 960px; margin: 0 auto; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "left right" "center center"; }
+#left { grid-area: left; padding: 12px 8px 6px; }
+#right { grid-area: right; display: flex; align-items: center; gap: 6px; padding: 12px 8px 6px; }
+#center { grid-area: center; }
 h1 { font-size: 30px; margin: 0; font-weight: 600; }
-#arena { display: block; width: 100%; border: 1px solid #ddd; box-sizing: border-box; cursor: none; }
-#levels { margin-left: auto; display: flex; gap: 6px; }
+#arena { display: block; width: 100%; aspect-ratio: 960 / 560; border: 1px solid #ddd; box-sizing: border-box; cursor: none; }
+#levels { display: flex; gap: 6px; }
 #levels button, #guide { font: inherit; font-size: 20px; background: none; border: 1px solid #ccc; border-radius: 4px; padding: 0 10px; color: #888; cursor: pointer; }
 #levels button[aria-current="true"], #guide[aria-pressed="true"] { color: #111; border-color: #111; }
-#scheme { display: block; width: 70%; margin-top: 8px; box-sizing: border-box; border: 1px solid #ddd; }
+.drive, #portrait { display: none; }
+#scheme { display: block; width: min(672px, 70%); aspect-ratio: 780 / 245; margin: 8px auto 0; box-sizing: border-box; border: 1px solid #ddd; }
 #scheme[hidden] { display: none; }
+
+/* ---------- 手机版：横屏，场地居中占满高度，两侧是控制栏 ---------- */
+html.mobile, html.mobile body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.mobile body { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+html.mobile #app {
+  --side: 108px;
+  max-width: none; height: 100dvh; box-sizing: border-box;
+  grid-template-columns: calc(var(--side) + env(safe-area-inset-left)) 1fr calc(var(--side) + env(safe-area-inset-right));
+  grid-template-areas: "left center right";
+  padding-bottom: env(safe-area-inset-bottom);
+}
+html.mobile #left, html.mobile #right { flex-direction: column; display: flex; align-items: center; justify-content: space-between; padding: 10px 6px 14px; box-sizing: border-box; min-height: 0; }
+html.mobile #left { padding-left: calc(6px + env(safe-area-inset-left)); }
+html.mobile #right { padding-right: calc(6px + env(safe-area-inset-right)); justify-content: flex-start; gap: 8px; }
+html.mobile h1 { font-size: 24px; white-space: nowrap; }
+html.mobile #center { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; }
+/* 场地按 960:560 等比，取宽高里先碰到的那个 */
+html.mobile #arena { width: min(100%, calc((100dvh - env(safe-area-inset-bottom) - 12px) * 960 / 560)); height: auto; border-radius: 6px; }
+html.mobile #levels { flex-direction: column; gap: 6px; }
+html.mobile #levels button, html.mobile #guide { font-size: 18px; padding: 2px 10px; min-width: 76px; }
+html.mobile .drive { display: flex; }
+html.mobile.no-drive .drive { visibility: hidden; }
+html.mobile #turn { margin-top: auto; gap: 10px; }
+html.mobile #turn button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #bbb; background: #fff; font-size: 22px; line-height: 1; color: #333; padding: 0; }
+html.mobile #turn button:active { background: #eee; }
+/* 摇杆 */
+html.mobile #stick { width: 96px; height: 96px; border-radius: 50%; border: 1px solid #ccc; background: #fafafa; position: relative; touch-action: none; }
+html.mobile #knob { position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px 0 0 -21px; border-radius: 50%; background: #ddd; border: 1px solid #aaa; }
+/* 攻略：浮在场地上，点一下关掉 */
+html.mobile #scheme { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(78vw, calc(80dvh * 780 / 245)); margin: 0; border: 1px solid #bbb; border-radius: 6px; box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18); z-index: 5; }
+/* 竖屏提示 */
+@media (orientation: portrait) {
+  html.mobile #portrait { display: flex; position: fixed; inset: 0; z-index: 10; background: #fff; align-items: center; justify-content: center; font-size: 30px; }
+}

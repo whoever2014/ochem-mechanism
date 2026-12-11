@@ -2,21 +2,34 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>绝命毒师</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Long+Cang&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>if (matchMedia('(pointer: coarse)').matches) document.documentElement.classList.add('mobile');</script>
 </head>
 <body>
-<header>
-  <h1>绝命毒师</h1>
-  <nav id="levels"></nav>
-  <button id="guide" aria-pressed="false">攻略</button>
-</header>
-<canvas id="arena" width="960" height="560"></canvas>
-<canvas id="scheme" width="780" height="245" hidden></canvas>
+<div id="app">
+  <aside id="left">
+    <h1>绝命毒师</h1>
+    <div id="stick" class="drive"><div id="knob"></div></div>
+  </aside>
+  <main id="center"><canvas id="arena"></canvas></main>
+  <aside id="right">
+    <nav id="levels"></nav>
+    <button id="guide" aria-pressed="false">攻略</button>
+    <div id="turn" class="drive">
+      <button id="rotL" aria-label="逆时针旋转">↺</button>
+      <button id="rotR" aria-label="顺时针旋转">↻</button>
+    </div>
+  </aside>
+</div>
+<canvas id="scheme" hidden></canvas>
+<div id="portrait">把手机横过来玩</div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
