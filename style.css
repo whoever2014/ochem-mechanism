@@ -1,0 +1,10 @@
+body { margin: 0; background: #fff; color: #111; font-family: "Caveat", "Long Cang", cursive; }
+header, #arena, #scheme { max-width: 960px; margin-left: auto; margin-right: auto; }
+header { display: flex; align-items: baseline; gap: 16px; margin-top: 12px; margin-bottom: 6px; padding: 0 8px; }
+h1 { font-size: 30px; margin: 0; font-weight: 600; }
+#arena { display: block; width: 100%; border: 1px solid #ddd; box-sizing: border-box; cursor: none; }
+#levels { margin-left: auto; display: flex; gap: 6px; }
+#levels button, #guide { font: inherit; font-size: 20px; background: none; border: 1px solid #ccc; border-radius: 4px; padding: 0 10px; color: #888; cursor: pointer; }
+#levels button[aria-current="true"], #guide[aria-pressed="true"] { color: #111; border-color: #111; }
+#scheme { display: block; width: 70%; margin-top: 8px; box-sizing: border-box; border: 1px solid #ddd; }
+#scheme[hidden] { display: none; }
