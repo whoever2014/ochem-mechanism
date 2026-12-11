@@ -8,6 +8,8 @@ export function setupTouch(game) {
   const move = e => {
     const r = stick.getBoundingClientRect(), R = r.width / 2;
     let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    // 竖屏时界面顺时针转了 90°：屏幕上的向下是界面里的向右，屏幕上的向左是界面里的向下
+    if (matchMedia('(orientation: portrait)').matches) [dx, dy] = [dy, -dx];
     const d = Math.hypot(dx, dy);
     if (d > R) { dx *= R / d; dy *= R / d; }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;

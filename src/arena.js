@@ -92,8 +92,12 @@ export class Arena {
     this.keys.clear();
   }
 
+  // 屏幕坐标 → 场地逻辑坐标。手机竖屏时界面被顺时针转了 90°（见 style.css），
+  // 这时场地的 x 轴朝屏幕下方、y 轴朝屏幕左方，左上角在包围盒的右上角
   pt(e) {
     const r = this.cv.getBoundingClientRect();
+    if (this.touch && matchMedia('(orientation: portrait)').matches)
+      return [(e.clientY - r.top) * W / r.height, (r.right - e.clientX) * H / r.width];
     return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
   }
 
